@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>长尾代币雷达 Agent</title>
+<style>
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#0b1020;color:#e8ecf8}
+header{padding:24px;max-width:1080px;margin:auto}
+h1{margin:0 0 6px;font-size:28px}.sub{color:#9aa7c7}
+button{background:#14f195;color:#06281a;border:0;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#26305a;color:#cdd8ff;font-size:12px;margin-left:8px}
+main{max-width:1080px;margin:auto;padding:0 24px 40px}
+.card{background:#141b36;border:1px solid #26305a;border-radius:14px;padding:16px;margin:12px 0}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mut{color:#9aa7c7;font-size:13px}.sig{color:#7ee2b8}.risk{color:#ffb3b3}
+.bar{height:8px;background:#26305a;border-radius:99px;overflow:hidden;width:180px}
+.bar i{display:block;height:100%;background:#14f195}.bar.r i{background:#ff5c7a}
+pre{white-space:pre-wrap;background:#0e1430;padding:16px;border-radius:14px;border:1px solid #26305a}
+footer{max-width:1080px;margin:auto;padding:0 24px 32px;color:#9aa7c7;font-size:13px}
+a{color:#7ee2b8}
+</style></head><body>
+<header>
+<h1>📡 长尾代币雷达 Agent <span class="badge" id="mode">加载中…</span></h1>
+<p class="sub">CoinGecko 扫描长尾代币异动（市值 / 成交量异常 / 涨幅）× Solana 链上核验 → 机会分 + 风险分 + 中文简报。启发式演示，非投资建议。</p>
+<button id="go">▶ 运行扫描</button>
+</header>
+<main><div id="list"></div><h2>中文简报</h2><pre id="brief">点击「运行扫描」…</pre></main>
+<footer>Market data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> · On-chain data via Solana public RPC · Mock mode uses fictional data and is labelled as such.</footer>
+<script>
+const fmt=n=>n==null?"—":"$"+Number(n).toLocaleString(undefined,{maximumFractionDigits:0});
+async function run(){
+  document.getElementById('brief').textContent='扫描中…';
+  const d=await (await fetch('/api/scan')).json();
+  document.getElementById('mode').textContent=d.mock?'MOCK 演示数据':'CoinGecko 实时数据';
+  document.getElementById('list').innerHTML=d.results.map(r=>`
+   <div class="card"><div class="row"><b>${r.symbol} · ${r.name}</b><span>${r.grade}｜${r.verdict}</span></div>
+   <div class="mut">市值 ${fmt(r.market_cap)}｜24h量 ${fmt(r.volume_24h)}｜量/市值 ${r.vol_mcap_ratio}｜24h ${r.change_24h}%｜7d ${r.change_7d}%${r.solana_mint?'｜Solana mint '+r.solana_mint.slice(0,8)+'…':''}</div>
+   <div class="row" style="margin-top:8px"><span>机会 ${r.opportunity}</span><div class="bar"><i style="width:${r.opportunity}%"></i></div>
+   <span>风险 ${r.risk}</span><div class="bar r"><i style="width:${r.risk}%"></i></div></div>
+   ${r.signals.map(s=>`<div class="sig">▲ ${s}</div>`).join('')}
+   ${r.risks.map(s=>`<div class="risk">⚠ ${s}</div>`).join('')}
+   ${r.solana?`<div class="mut">链上：slot ${r.solana.slot}｜供应量 ${r.solana.supply_ui}｜近期签名 ${r.solana.recent_signatures}</div>`:''}
+   </div>`).join('')||'<p>无结果</p>';
+  document.getElementById('brief').textContent=d.brief_zh;
+}
+document.getElementById('go').onclick=run; run();
+</script></body></html>
