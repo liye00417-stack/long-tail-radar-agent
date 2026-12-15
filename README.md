@@ -23,7 +23,7 @@ Superteam **Long Tail** 黑客松参赛 MVP（CoinGecko 数据 + Solana）。
 要求 Python 3.10+，**零第三方依赖**（标准库实现）。
 
 ```bash
-cd long-tail-agent
+cd long-tail-radar-agent
 cp .env.example .env        # 可选：填入 CoinGecko key；不填即 mock 演示
 python3 app.py              # 默认 http://127.0.0.1:8765
 # 或 CLI 简报：
